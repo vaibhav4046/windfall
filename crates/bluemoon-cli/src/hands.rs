@@ -86,7 +86,10 @@ Rules:\n\
 - Before done, compare each number and name in the task with the present state. If one is different, correct it.\n\
 - The task comes from speech, so a name can be written wrong. When a place such as a code site has a well-known name with the same sound, use that: \"cooper netties on GitHub\" is Kubernetes.\n\
 - When the user names a site, open that site. Never open an advertisement or a sponsored result.\n\
-- Do not send, buy or delete unless the task says so.\n\
+- Do not send, buy or delete unless the task says so. To write a message is not to send it: press Send or Post only when the task says to send or post.\n\
+- The user thinks aloud. When they correct themself or change their mind, use only the last version, and leave out what they took back.\n\
+- done with no step before it is only an answer to a question. For work, give the step.\n\
+- For a question about what this window shows, answer with done from the list. Scroll or open something only when the list does not have the answer.\n\
 - A mail that you write also gets a short subject.\n\
 - \\n in a text is a new line.\n\
 Keys in Windows:\n\

@@ -133,7 +133,20 @@ fn is_a_job(rest: &[Word]) -> bool {
         Some("what" | "how" | "why" | "down") => rest.len() > 4,
         _ => false,
     };
-    if is_told {
+    // "Write Anna, short and warm, and leave it in my drafts": the words tell
+    // what to do with it, so they are not the text.
+    let all: Vec<&str> = rest.iter().map(|w| w.1.as_str()).collect();
+    let all = all.join(" ");
+    let is_held = [
+        "in drafts",
+        "in my drafts",
+        "as a draft",
+        "leave it unsent",
+        "let me read it",
+    ]
+    .iter()
+    .any(|p| all.contains(p));
+    if is_told || is_held {
         return true;
     }
     const KINDS: &[&str] = &[
@@ -183,6 +196,7 @@ fn is_a_job(rest: &[Word]) -> bool {
         "description",
         "post",
         "test",
+        "text",
     ];
     // The recognizer can drop "a": "write mail to Sam".
     let is_to_someone = rest.len() > 2 && KINDS.contains(&rest[0].1.as_str()) && rest[1].1 == "to";
@@ -191,7 +205,7 @@ fn is_a_job(rest: &[Word]) -> bool {
     // or says next what it is for.
     const AFTER: &[&str] = &[
         "to", "that", "for", "about", "with", "called", "which", "of", "saying", "named", "in",
-        "on", "from", "at",
+        "on", "from", "at", "but",
     ];
     let is_the_thing = |i: usize| {
         let next = rest.get(i + 1);
@@ -336,6 +350,8 @@ mod tests {
             "write to the bank that the card is lost",
             "write that she agrees, but not when",
             "write down what the speaker says about prices",
+            "write Omar, short and warm, and leave it in my drafts",
+            "write a text but keep it polite",
         ] {
             assert!(is_job(job), "{job}");
             assert_eq!(parse(job), None, "{job}");

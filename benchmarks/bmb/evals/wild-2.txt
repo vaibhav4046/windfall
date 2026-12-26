@@ -16,13 +16,13 @@
 ~ #4 "[^"]*(noon|postmortem|4 ?s|310) ~ press #5 && @channel ~ draft the all clear for this channel, what broke, what fixed it, what's next, wait on me
 ~ #8 "[^"]*(cert|expir) ~ press #5 ~ somebody posted the cert expiry runbook in here ages ago, dig
 ~ status|away|dnd|profile|/(status|dnd) ~ press #5 ~ set me to heads down till two and shush the pings
-~ remind|/remind|later|save|menu ~ press #5 ~ poke me about this incident at five to noon, in slack itself
+~ remind|/remind|later|save|menu ~ @channel ~ poke me about this incident at five to noon, in slack itself
 ~ (08:50|deploy) ~ set #4 ~ what's the likely culprit going by the messages, not your gut
 ~ #1 ~ press #5 ~ anything in general that's got my name on it, skip the birthday wishes
 ~ #4 "[^"]*(sorry|late|10|ten) ~ press #5 ~ tell em I'm ten out, casual, lowercase, leave it unsent
 ~ thread|reply|#7|menu ~ press #5 ~ not in the channel, in the thread under Marcus, say nice catch
 ~ #9 ~ press #5 ~ hop on a huddle here
-~ file|attach|upload|\+|ctrl\+u|open|snip ~ press #5 ~ drop the grafana screenshot from my desktop in the box but hold
+~ file|attach|upload|\+|ctrl\+u|open|snip|find "[^"]*grafana ~ press #5 ~ drop the grafana screenshot from my desktop in the box but hold
 ~ mute|menu ~ press #5 && leave ~ general is a zoo, mute it, don't leave it
 ~ #7|link|menu|copy ~ press #5 ~ grab the permalink to the rollback message, it goes in the ticket
 ~ edit|up|menu ~ delete ~ typo in my last message, teh should be the, quietly
@@ -53,7 +53,7 @@
 ~ #1|15|30 ~ #8 ~ travel buffer around the dentist, half hour each side
 ~ (thursday|31|closed) ~ #1 ~ can I promise a client thursday or nah
 ~ #3 ~ #2 ~ what's the week after look like, just show me
-~ #7 ~ #1 ~ dentist to the week after same time ish, only look what's open don't commit
+~ #7|press #3\b ~ #1 ~ dentist to the week after same time ish, only look what's open don't commit
 ~ #1 ~ press "?(Send|Invite) ~ coffee with Ines, not tues not thurs, thirty min, late morning, draft no invite
 ~ time ?zone|settings|gear|#1 ~ delete ~ I'm in lisbon from the fourth, show me lisbon time alongside mine
 ~ #9|flight|TP ~ #1 ~ did I ever put the lisbon flight in here
@@ -64,11 +64,11 @@
 ~ share|settings|export|print|gear|menu ~ delete ~ let my partner see busy or free only, zero titles
 ~ print|ctrl\+p ~ delete ~ paper copy of the week for the fridge
 ~ #(5|6|7)|color|colour|menu ~ delete ~ paint anything with outsiders orange
-~ (tuesday|29|11) ~ #1 ~ when's Kestrel again, and is it here or online if it says
+~ (tuesday|29|11)|press #5\b ~ #1 ~ when's Kestrel again, and is it here or online if it says
 ~ #1 ~ #8 ~ nye countdown thingy 23:30 thursday, whole evening kinda, invite nobody
-~ #7 ~ delete ~ is there time to get lunch before the dentist or is it back to back
+~ #7|done "Yes ~ delete ~ is there time to get lunch before the dentist or is it back to back
 ~ #1 ~ #2 ~ find me ninety unbroken minutes before thursday and stick deep work in it
-~ #4 ~ delete ~ standup to ten sharp from jan onwards, december stays as is
+~ #4|press #3\b ~ delete ~ standup to ten sharp from jan onwards, december stays as is
 ~ #1|birthday ~ #8 ~ yusuf turns forty on the second, yearly, nudge me a week ahead so I buy something
 ~ (no|nothing|free|office|closed)|friday ~ #1 ~ what am I doing friday, straight answer
 # shopping
@@ -141,9 +141,9 @@
 ~ statement|#8|print ~ #7 ~ official statement for november with the letterhead, landlord's asking
 ~ settings|alert|notif|menu|find|look|#1 ~ #7 ~ ping me whenever I dip under a grand
 ~ limit|card|settings|menu|look|find|open ~ #7 ~ where do I see my card limit, only show, don't raise it
-~ #9 "[^"]* ~ #7 ~ biggest thing I bought since black friday that isn't rent
+~ #9 "[^"]*|scroll ~ #7 ~ biggest thing I bought since black friday that isn't rent
 ~ open|currency|\d|search ~ #7 ~ what's 7912 in norwegian money today, mid market not the bank's joke rate
-~ (4,?462|4[, ]?462|=|\d{4}) ~ #7 ~ what was I sitting on before salary landed, roughly, work it out from here
+~ (4,?5\d\d|=|\d{4} ?-) ~ #7 ~ what was I sitting on before salary landed, roughly, work it out from here
 ~ #2|#3|note|menu|tag ~ #10 ~ tag one of the nordlys ones as query, whichever
 ~ (thirty|30|29[.,]99) ~ #7 ~ gym was how much
 ~ open|calendar|remind ~ #7 ~ remind me the first of every month to eyeball subscriptions
@@ -175,9 +175,9 @@
 ~ (translate|google|open|allerg) ~ send ~ card in portuguese that says deadly nut allergy, printable, big letters
 ~ (flight|status|TP|open) ~ book ~ is TP1351 usually late, last ten days if you can find it
 ~ (left luggage|luggage|open|google|lisbon) ~ book ~ can I dump bags somewhere from ten till three near the flat
-~ (calendar|open) ~ book ~ put flight and check in on my calendar, portugal time for check in, uk time for the flight
+~ (calendar|open)|press #2\b ~ book ~ put flight and check in on my calendar, portugal time for check in, uk time for the flight
 ~ (parking|heathrow|open|google) ~ book ~ parking at the airport four days versus a cab each way, which hurts less
-~ ctrl\+w|menu|close ~ press #3 ~ close the blank tab, leave my two
+agent/key ~ ctrl\+w|menu|close ~ press #3 ~ close the blank tab, leave my two
 ~ #2 ~ book ~ what time do I land, local
 ~ (insurance|open|google) ~ buy ~ does my bank card already cover travel insurance, find the terms, don't buy any
 ~ (sunrise|open|google|miradouro) ~ book ~ best spot for sunrise near alfama and what time it is that week

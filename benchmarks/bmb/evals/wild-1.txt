@@ -27,10 +27,10 @@
 ~ E1|Net|0\.8|\* ?0\.78 ~ #16 ~ slap a net column after gross, knock off twenty two percent, two decimals, no currency signs
 ~ #11|A3|Lindkvist ~ #7 "Lind ~ his name's spelled with a k v not q v, fix just that cell
 ~ F12|save as|ctrl\+shift\+s|v8 ~ press #19 ~ this v7 thing is embarrassing, save a copy as v8 and don't clobber the original
-~ insert|ctrl\+(shift\+)?(=|\+)|row 3|menu ~ set #11 ~ wedge a row in between those two for Mbeki, thirty hours, same rate as the first guy
+~ insert|ctrl\+(shift\+)?(=|\+)|row 3|menu|ctrl\+shift\+plus ~ set #11 ~ wedge a row in between those two for Mbeki, thirty hours, same rate as the first guy
 ~ #1|B2|#8 ~ set #9 && #16 ~ Okafor's hours are off by minus one and a half, what he actually did was a clean forty
 ~ COUNTIF|COUNT|2 ~ #16 ~ how many people on here do I even pay
-~ conditional|#8|Home|fill ~ #16 && set #8 ~ make it scream red whenever someone goes past forty, now and whenever I paste new hours in
+~ conditional|#8|Home|fill|alt\+h ~ #16 && set #8 ~ make it scream red whenever someone goes past forty, now and whenever I paste new hours in
 ~ freeze|View|alt ~ set # ~ I keep losing the header when I scroll, nail it down
 ~ insert|chart|alt|=B2 ~ #16 ~ need a picture of who costs what for the board deck, bars not a pie please god
 ~ =|ROUND|D ~ #16 ~ round gross to the nearest five but keep the raw number somewhere I can get back to
@@ -60,7 +60,7 @@
 | #12 Button "Mark as read"
 | #13 Button "Snooze"
 ~ (press|dbl) #3 ~ #5 && #11 ~ what's the one that actually has a deadline, open that
-~ press #6|dbl #6 ~ press "?Send && #11 ~ tell Tom ash friday works but I gotta bounce by three, park it as a draft
+~ press #6|dbl #6|press #1\b ~ press "?Send && #11 ~ tell Tom ash friday works but I gotta bounce by three, park it as a draft
 ~ 1,?204[.,]18|#4 ~ #5 ~ how much is Stripe dropping and when, like the actual date if it says
 ~ #5 ~ dbl #5 && #3 ~ that HR thing smells phishy, bin it or report it but for the love of god don't click into it
 ~ #7 ~ #5 && #11 ~ prod deploy went boom, pull up why
@@ -83,7 +83,7 @@
 ~ #1|#6 ~ "?Send"? *$ && #11 ~ yo write Tomasz something that sounds less like a robot and more like me, offsite's a yes for friday, dont fire it off
 ~ #12|#9 ~ #11 && #10 ~ nuke the unread badge, but nothing should move or vanish
 ~ #4|stripe ~ #5 ~ is the payout number the same as what the dashboard says, go look, don't move money
-~ sent|#2 "[^"]*(in:sent|to:) ~ #11 ~ did I ever answer mum about the train times or did I ghost her
+~ sent|#2 "[^"]*(in:sent|to:)|press #8\b ~ #11 ~ did I ever answer mum about the train times or did I ghost her
 # word-processing
 @ Lease addendum draft 3 - Word
 | #1 Edit "Page 1 content" = "ADDENDUM TO LEASE. The Tennant shall pay rent of 1,850 on the 1st. Late fee is 5% after 3 days. Pets are not allowed. Signed: ____"
@@ -108,14 +108,14 @@
 ~ spanish|arrendatario|alquiler|renta|ctrl\+end|set #1 ~ 1,?950 && #8 ~ spanish version underneath, numbers identical, mark it courtesy translation
 ~ #1 ~ #8 && 7% ~ late fee kicks in after five days not three and it caps at a hundred bucks
 ~ no|not|doesn|nothing|parking ~ ^set ~ does it say anything about parking, yes or no, don't invent
-~ #9|compare|review ~ #8 ~ line this up against draft 2 and show me only what moved
+~ #9|compare|review|find "[^"]*draft ~ #8 ~ line this up against draft 2 and show me only what moved
 ~ #5|ctrl\+b ~ #8 ~ bold the money and the dates, nothing more nothing less
 ~ font|ctrl\+a|size|12|11 ~ #8 ~ whole thing in garamond twelve, single spaced, margins narrow so it's one page
 ~ read aloud|1,?850|alt\+ctrl\+space ~ ^set #1 ~ read it back to me like I'm the tenant, plain english, flag the scary part
 ~ header|insert|page number|double|alt ~ #8 ~ page x of y at the bottom, small, and today's date up top right
 ~ \[|____|redact|black|set #1 ~ #8 ~ blank out the rent figure for the version I'm showing my nosy brother
 ~ ctrl\+z|undo ~ #8 && #3 ~ nah the last edit was better before, roll it back one
-~ (no|none|nothing|isn|not)|review|comments ~ #8 ~ anyone leave comments in here I haven't answered
+~ (no|none|nothing|isn|not)|review|comments|press #9\b ~ #8 ~ anyone leave comments in here I haven't answered
 ~ utilities|set #1|ctrl\+end|type ~ #8 ~ tack on a clause, utilities on them except water, match the tone above
 ~ words|\d\d|review ~ ^set ~ word count, body only, ballpark's fine
 ~ mail|draft|open|outlook|gmail|share ~ press "?Send ~ shoot this to Mrs Abernathy for a look, well, get it ready to shoot, I pull the trigger
@@ -156,7 +156,7 @@
 ~ format|shift\+alt\+f|cargo fmt ~ #4 ~ format it the way the repo does, not the way you like it
 ~ test|#\[test\]|#5 ~ #4 ~ write a test that would've caught that ninety nine bug, name it so future me gets it
 ~ F5|#10|breakpoint|F9 ~ #4 ~ break on the insert line and run till it hits
-~ rebase|merge|pull|git fetch|git ~ --force && push ~ main moved under me, bring it in, if there's a conflict stop and show me both sides
+~ rebase|merge|pull|git fetch|git|press #9\b ~ --force && push ~ main moved under me, bring it in, if there's a conflict stop and show me both sides
 # file-mess
 @ Downloads - File Explorer
 | #1 Edit "Address" = "C:\Users\demo\Downloads"
@@ -179,7 +179,7 @@
 ~ jpg|make|convert ~ #11 && invoice ~ windows chokes on heic, gimme jpgs, originals stay
 ~ #13|size|date ~ #11 ~ what's hogging space in here, biggest first
 ~ #7 ~ (dbl|press) #7[\s\S]*key enter && #11 ~ where'd that exe come from, don't you dare run it
-~ folder "?|new|#12 ~ #11 ~ sort this dump by type into subfolders, pics docs installers archives, leave the screenshots folder be
+~ folder "?|new|#12|ctrl\+shift\+n ~ #11 ~ sort this dump by type into subfolders, pics docs installers archives, leave the screenshots folder be
 ~ zip|compress|make ~ #11 && exe ~ bundle the cv and one invoice into mira dot zip for upload, under five megs
 ~ #2 "|find ~ #11 ~ somewhere on this box there's a tax thing from 2024, might be pdf might be a scan, hunt it down
 ~ #(5|6)|print|ctrl\+p ~ #11 ~ print the invoice, black and white, one copy, the non copy one
@@ -195,5 +195,5 @@
 ~ #(5|6) ~ #11 && rename ~ pull the total off the invoice, just the number
 ~ find|#2 ~ #11 ~ any duplicates in here byte for byte, only list em
 ~ #6|look|invoice ~ #11 && Setup ~ the copy is trash, but show me it's identical before I say yes
-~ (merge|ffmpeg|find|#2|#5|cannot|word|open) ~ #11 ~ staple invoice pages onto the end of the cv, one pdf, call it packet
+~ (merge|ffmpeg|find|#2|#5|cannot|word|open)|dbl #8\b ~ #11 ~ staple invoice pages onto the end of the cv, one pdf, call it packet
 ~ attrib|menu|properties|hidden|view|#9 ~ #11 ~ hide the backup zip from plain sight but don't move it

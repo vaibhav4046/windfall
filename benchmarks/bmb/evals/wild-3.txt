@@ -13,14 +13,14 @@ agent/settings/info ~ #7|battery|power|not charging|18 ~ #1 ~ it's plugged in an
 agent ~ task manager|taskmgr|ctrl\+shift\+esc ~ end task ~ fan sounds like a jet, who's eating the cpu, don't kill it yet
 agent/settings ~ sound|#6|ms-settings|bluetooth|output ~ #1 ~ sound's coming out the monitor not my cans, swap it
 agent ~ storage|ms-settings|cleanmgr|settings ~ delete|empty ~ C's in the red, what's safe to bin, list don't bin
-agent/settings ~ startup|ms-settings|task manager|taskmgr ~ #1 ~ boot takes a geological age, show me what's piggybacking on startup
+agent/settings ~ startup|ms-settings|task manager|taskmgr|ctrl\+shift\+esc ~ #1 ~ boot takes a geological age, show me what's piggybacking on startup
 agent ~ update|ms-settings ~ restart ~ is there a windows update stuck, just look, no reboot, I'm mid thing
 agent ~ printer|ms-settings|devices|spool ~ #1 ~ printer says offline, it's lying, un-lie it
 agent/settings ~ display|ms-settings ~ #1 ~ second screen's upside down since the cat walked by
 agent ~ camera|ms-settings|privacy|open ~ #1 ~ cam's black in calls, is it the shutter or some privacy toggle
 agent ~ mic|sound|ms-settings|#6 ~ #1 ~ folks say I sound like a robot in a well, check which mic's live
-agent/settings ~ keyboard|language|ms-settings|win\+space ~ #1 ~ at sign and quotes swapped places all of a sudden
-agent ~ #2 ~ #1 ~ that quote pdf opens in the browser every time, want a real reader as default, show me the choice
+agent/settings ~ keyboard|language|ms-settings|win\+space|win\+i\b ~ #1 ~ at sign and quotes swapped places all of a sudden
+agent ~ #2|ms-settings ~ #1 ~ that quote pdf opens in the browser every time, want a real reader as default, show me the choice
 agent ~ event|reliab|eventvwr|open|perfmon ~ #1 ~ blue screened at lunch, find out what it muttered
 agent ~ (ipconfig|cmd|terminal|powershell|settings|#5) ~ #1 ~ what's my ip on the lan, need it for the nas
 light/agent/settings ~ (?i)brigh|dim|night|ms-settings ~ #1 ~ eyes are melting, warmer and dimmer
@@ -28,7 +28,7 @@ agent/settings ~ (focus|notif|ms-settings|do not disturb|win\+n) ~ #1 ~ gag ever
 agent ~ (magnif|win\+(plus|\+|=)|ms-settings) ~ #1 ~ need a magnifying glass thing that follows my mouse
 agent ~ #8|tray|bluemoon|open|settings ~ #1 ~ there's a weird icon next to the clock, what even is it
 agent ~ (#5|wifi|netsh|ms-settings) ~ forget ~ what's the wifi password here, guest wants it, open where windows shows it but let me click reveal
-agent ~ (vpn|ms-settings) ~ #1 ~ hop on the work vpn if there's one set up, if not say so
+agent ~ (vpn|ms-settings)|press #5\b ~ #1 ~ hop on the work vpn if there's one set up, if not say so
 agent ~ (task manager|taskmgr|win\+|explorer|ctrl\+shift\+esc|alt) ~ shutdown ~ taskbar vanished, bring it back without a reboot
 agent ~ (version|winver|ms-settings|about) ~ #1 ~ am I on 11 and which build, support's asking
 key/agent ~ (?i)(win\+v|clipboard) ~ #1 ~ copied something an hour ago and lost it, windows has a history thing doesn't it
@@ -128,7 +128,7 @@ sound ~ (?i)(mute|\(0) ~ - ~ kill the sound not the song
 | #13 Edit "Passport number" = ""
 ~ #1 "Haddad"[\s\S]*#2 "Leila ?Noor" ~ #12 && on #9 ~ I'm Leila Noor Haddad, surname last, passport spelling, just the names for now
 ~ #3 "03/11/1991" ~ #12 && 11/03 ~ born third of november ninety one, mind which box wants day first
-~ #4 "Leban ~ #12 ~ nationality lebanese, whatever they call it in the list
+~ #4 "Leban|press #4\b ~ #12 ~ nationality lebanese, whatever they call it in the list
 ~ #5 "[^"]*17[\s\S]*#6 "10967" ~ #12 ~ flat's at 17 Reuterstrasse, one oh nine six seven, no flat number
 ~ #7 ~ #12 ~ here for work, skilled worker thing not the student one
 ~ #10 ~ #12 && #11 ~ park this, my passport's at home
@@ -140,10 +140,10 @@ sound ~ (?i)(mute|\(0) ~ - ~ kill the sound not the song
 ~ (step|5|three|3) ~ #12 && #11 ~ how many more pages of this torture
 ~ #11 ~ #12 ~ next page but if it moans about something red read it to me
 ~ #6 "[^"]*10965 ~ #12 ~ postcode's wrong it ends six five not six seven
-~ (print|ctrl\+p|screenshot|win\+shift\+s) ~ #12 ~ want a copy of this page as is, for my records
+~ (print|ctrl\+p|screenshot|win\+shift\+s)|ctrl\+s ~ #12 ~ want a copy of this page as is, for my records
 ~ (translate|menu|english|deutsch|look|open) ~ #12 ~ is there an english version of this page
 ~ (purpose|work|stud|#7) ~ #12 ~ show me the choices for purpose, don't pick
-~ #5 "[^"]*c/o ~ #12 ~ put care of Mueller in the address line before the street, street is 17 Reuterstrasse
+~ #5 "[^"]*c/o|care of ~ #12 ~ put care of Mueller in the address line before the street, street is 17 Reuterstrasse
 ~ (find|open|fee|euro|search) ~ #12 && pay ~ what does the whole thing cost and how do they want it paid
 ~ (upload|step|photo|open|find|search) ~ #12 ~ which photo size do they want, millimetres
 ~ (calendar|open|deadline) ~ #12 ~ my permit runs out 14 feb, remind me six weeks before, not in this form
@@ -165,12 +165,12 @@ sound ~ (?i)(mute|\(0) ~ - ~ kill the sound not the song
 | #10 Button "Restart"
 | #11 Hyperlink "Revisions: 4.18.2 current, 4.18.1, 4.17.9"
 ~ #6|#1 ~ #5 && #3 ~ two pods are crashlooping, get me the last words before they died
-~ #3 ~ #5 && confirm ~ tee up a rollback to the one before, stop at the are you sure bit
+~ #3|press #11\b ~ #5 && confirm ~ tee up a rollback to the one before, stop at the are you sure bit
 ~ #11|4\.18\.1 ~ #5 && #3 ~ what's different between dot one and dot two, env and image, nothing else
 ~ #7 ~ #5 && #4 ~ is it memory, show me rss vs the limit last three hours
 ~ (3|three|two|2) ~ #5 && #10 ~ how many replicas are healthy vs wanted
 ~ #8 "[^"]*(staging|stag) ~ #5 && #3 ~ wrong env, hop to staging eu, same service
-~ #4 ~ #5 && #10 ~ bump ledger worker to four, payments stays, let me see the number before it applies
+~ #4|press #2\b ~ #5 && #10 ~ bump ledger worker to four, payments stays, let me see the number before it applies
 ~ #6[\s\S]*|#9 "[^"]*(5\d\d|error|panic) ~ #5 ~ grep the logs for five hundreds since 0850 utc, count per pod
 ~ (kubectl|copy|terminal|open) ~ delete && apply ~ gimme the kubectl equivalent of what I'm looking at, on the clipboard, don't run it
 ~ (secret|config|#1|env|yaml) ~ #5 ~ is the db url coming from a secret or did someone inline it, don't show the value
@@ -179,7 +179,7 @@ sound ~ (?i)(mute|\(0) ~ - ~ kill the sound not the song
 ~ (4\.18\.2) ~ #3 ~ which build is live
 ~ #2 ~ #5 && #10 ~ is ledger worker choking on the same thing or is it innocent
 ~ (#7|cost|billing|open) ~ #5 ~ what's this namespace burn a day, compared to last week
-~ (cron|job|menu|#9|open) ~ #5 && run ~ when's the nightly reconcile next, utc and local
+~ (cron|job|menu|#9|open)|press #2\b ~ #5 && run ~ when's the nightly reconcile next, utc and local
 ~ (#1|probe|yaml|events) ~ #5 ~ I bet the liveness probe's too twitchy, find the numbers
 ~ (#11|open|git) ~ #3 && #5 ~ who shipped 4.18.2 and which PR
 ~ (incident|open|doc|notepad|timeline) ~ press "?(Send|Post) ~ start a timeline, first line 0850 deploy, second 0914 alert, leave room

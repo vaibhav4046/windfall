@@ -99,7 +99,7 @@ const NOT_LOCAL: &[&str] = &[
     "menu", "tab", "button", "explorer", "manager", "website", "site", "google", "online",
     "youtube", "spotify", "netflix", "browser", "chrome", "internet", "web", "github", "page",
     "link", "result", "results", "playlist", "channel", "cloud", "onedrive", "dropbox", "app",
-    "virus", "viruses", "malware", "updates", "problems", "errors",
+    "virus", "viruses", "malware", "updates", "problems", "errors", "liked",
 ];
 /// Words that only hold the sentence together.
 const GLUE: &[&str] = &[
@@ -274,10 +274,14 @@ pub fn parse_with(said: &str, drives: &[char]) -> Option<Local> {
     if matches!(all.as_slice(), ["go", "to" | "in" | "into", "download"]) {
         return Some(Local::Place("shell:Downloads".into()));
     }
-    if all
-        .iter()
-        .any(|w| OTHER_WORK.contains(w) || NOT_LOCAL.contains(w))
-    {
+    // "Find the file race results": "results" is its name, not a web page.
+    let says_file = all.contains(&"file");
+    let not_local = |w: &&str| NOT_LOCAL.contains(w) && !(says_file && w.starts_with("result"));
+    // "... and drop it into the folder": a second order is work.
+    let is_second = all.windows(3).any(|w| {
+        w[0] == "and" && w[2] == "it" && !["play", "open", "watch", "show"].contains(&w[1])
+    });
+    if is_second || all.iter().any(|w| OTHER_WORK.contains(w) || not_local(w)) {
         return None;
     }
     // "go to D drive", with or without more after it.
@@ -349,7 +353,12 @@ pub fn parse_with(said: &str, drives: &[char]) -> Option<Local> {
         || said.contains("my pc")
         || said.contains("this pc")
         || said.contains("my laptop");
-    let is_sure = place.is_some() || has(&["file", "files", "folder", "directory"]) || names_the_pc;
+    // "Open the document tax plan" names one. "Open a new document" does not.
+    let names_document = all.windows(3).any(|w| w[..2] == ["the", "document"]);
+    let is_sure = place.is_some()
+        || has(&["file", "files", "folder", "directory"])
+        || names_the_pc
+        || names_document;
     let what: Vec<&str> = words
         .iter()
         .copied()

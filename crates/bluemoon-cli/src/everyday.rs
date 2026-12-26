@@ -69,7 +69,7 @@ impl Job {
 /// Words that change nothing in an order.
 const FREE: &[&str] = &[
     "the", "my", "this", "that", "it", "a", "an", "please", "now", "me", "for", "just", "of",
-    "again", "here", "there",
+    "again", "here", "there", "maybe", "actually", "like", "whole", "thing", "hundred",
 ];
 
 struct Said<'a>(Vec<&'a str>);
@@ -116,6 +116,9 @@ fn number(words: &[&str]) -> Option<u32> {
     };
     let at = words.iter().position(|w| one(w).is_some())?;
     let first = one(words[at])?;
+    if words.get(at + 1) == Some(&"hundred") {
+        return Some(first * 100);
+    }
     let next = words.get(at + 1).and_then(|w| one(w));
     Some(match next {
         Some(n) if (20..=90).contains(&first) && first % 10 == 0 && (1..10).contains(&n) => {
@@ -774,13 +777,29 @@ fn timers(whole: &str) -> Option<Job> {
     Some(Job::Alarm(hour, minute, said))
 }
 
+/// "Sixty, no, forty" and "five no wait ten": the person changed their mind, so
+/// only the last number stays.
+fn last_thought(order: &str) -> String {
+    let mut words: Vec<&str> = order.split(' ').collect();
+    while let Some(no) = (1..words.len()).find(|&i| words[i] == "no") {
+        let next = no + 1 + usize::from(words.get(no + 1) == Some(&"wait"));
+        let is_number = |i: usize| words.get(i).is_some_and(|w| number(&[w]).is_some());
+        if !is_number(no - 1) || !is_number(next) {
+            break;
+        }
+        words.drain(no - 1..next);
+    }
+    words.join(" ")
+}
+
 /// Read one order. `None` when it is something else.
 pub fn parse_with(said: &str, drives: &[char]) -> Option<Job> {
     let whole = key(&crate::edit::plain(said))
         .replace("wi fi", "wifi")
         .replace("p m", "pm")
         .replace("a m ", "am ");
-    let whole = whole.trim();
+    let whole = last_thought(whole.trim());
+    let whole = whole.as_str();
     if whole.is_empty() || whole.split(' ').count() > 16 {
         return None;
     }
@@ -894,6 +913,17 @@ mod tests {
     }
 
     #[test]
+    fn a_hundred_and_a_changed_mind() {
+        assert_eq!(
+            job("set the volume to one hundred percent"),
+            Some(Job::Volume(100))
+        );
+        assert_eq!(job("volume seventy, no, thirty"), Some(Job::Volume(30)));
+        assert_eq!(job("could be the volume to like twenty"), None);
+        assert_eq!(job("set the volume to like twenty"), Some(Job::Volume(20)));
+    }
+
+    #[test]
     fn a_time_in_words_keeps_its_minutes() {
         use Job::{Alarm, Timer};
         let timer = |s, note: &str| Timer(Duration::from_secs(s), note.into());
@@ -915,6 +945,10 @@ mod tests {
             ),
             ("set a timer for two hours and ten minutes", timer(7800, "")),
             ("set a timer for an hour and a half", timer(5400, "")),
+            (
+                "set a timer for ten, no wait, twelve minutes",
+                timer(720, ""),
+            ),
             (
                 "wake me at nine, no, make it half past eight",
                 Alarm(8, 30, String::new()),

@@ -177,6 +177,16 @@ fn is_only_near(sentence: &str, command: &str) -> bool {
         "share",
         "bright",
         "copy",
+        // Words that change what is asked: "mute it, don't leave it", "print two
+        // copies", "lower it where she talks", "without saving".
+        "copies",
+        "without",
+        "saving",
+        "where",
+        "leave",
+        "check",
+        "nobody",
+        "everyone",
         "send",
         "meeting",
     ];
