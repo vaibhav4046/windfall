@@ -1163,8 +1163,10 @@ pub fn listen(
                         learning = Some(command);
                     }
                     Some(Meaning::Task) => {
-                        if has_name {
-                            // Wake word already authorized running this as a task.
+                        // In command mode every sentence is a command, so no
+                        // question comes. A risky step still asks.
+                        if has_name || control {
+                            // Wake word or command mode already allows the task.
                         } else {
                             record(
                                 &heard,

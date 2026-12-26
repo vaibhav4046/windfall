@@ -466,6 +466,21 @@ pub fn route_in(text: &str, awake: bool, control: bool) -> Action {
         let wakes = k == "start listening" || (command.is_some() && k == "wake up");
         return if wakes { Action::Wake } else { Action::Ignore };
     }
+    // "Remove what you have written": only the words that Blue Moon typed.
+    let erases = ["remove ", "delete ", "erase "]
+        .iter()
+        .any(|v| k.starts_with(v))
+        && [
+            "you wrote",
+            "you have written",
+            "you typed",
+            "you have typed",
+        ]
+        .iter()
+        .any(|end| k.ends_with(end));
+    if erases {
+        return Action::Undo;
+    }
     match k.as_str() {
         "stop listening" => return Action::Sleep,
         "new line" => return Action::Press("shift+enter"),
@@ -809,6 +824,14 @@ mod tests {
         assert_eq!(route("New line.", true), Action::Press("shift+enter"));
         assert_eq!(route("Press enter", true), Action::Press("enter"));
         assert_eq!(route("Scratch that.", true), Action::Undo);
+        assert_eq!(
+            route("Delete the last thing you typed.", true),
+            Action::Undo
+        );
+        assert_ne!(
+            route("delete the file you wrote yesterday", true),
+            Action::Undo
+        );
         assert!(matches!(
             route("a new line of shoes", true),
             Action::Type(_)

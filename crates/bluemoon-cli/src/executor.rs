@@ -613,7 +613,14 @@ fn window_action(action: &str, app: &str) -> ExecOutcome {
             Err(reason) => ExecOutcome::Failed { reason },
         };
     }
-    let Some(w) = bluemoon_core::winlist::find_window(app) else {
+    // "Minimize the tab" names no window: the person means the one in front.
+    // To minimize loses nothing, so a near guess is safe.
+    let found = bluemoon_core::winlist::find_window(app).or_else(|| {
+        (action == "minimize")
+            .then(|| bluemoon_core::winlist::find_window(""))
+            .flatten()
+    });
+    let Some(w) = found else {
         return ExecOutcome::Failed {
             reason: if app.is_empty() {
                 "there is no foreground window".to_string()
