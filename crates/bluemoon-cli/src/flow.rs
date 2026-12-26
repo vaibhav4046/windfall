@@ -78,6 +78,11 @@ pub struct FlowOptions {
 /// The speech engine. Dictation uses the on-device model first: it is fast and
 /// no audio leaves the PC. Else the configured engine, else Windows speech.
 pub(crate) fn speech(cfg: &BlueMoonConfig) -> Result<Box<dyn SttProvider>, String> {
+    // "online:provider:model" sends the voice to that service. Without this
+    // word the voice stays on the PC, whatever model the settings name.
+    if let Some(spec) = cfg.model.stt.trim().strip_prefix("online:") {
+        return bluemoon_voice::resolve_stt(spec, cfg).map_err(|e| e.to_string());
+    }
     let chosen = Some(cfg.model.stt.trim()).filter(|s| s.starts_with("sherpa:"));
     if chosen.is_some() || LocalOnnxStt::available() {
         let lang = Some(cfg.voice.language.as_str()).filter(|s| !s.is_empty());
