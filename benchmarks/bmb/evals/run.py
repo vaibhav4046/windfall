@@ -9,6 +9,9 @@
   run.py fresh              sentences in fresh.txt, written after the last correction
   run.py history            the scores of all full rounds
 
+A local model: BM_MODEL=lmstudio:name for the decisions, BM_LOCAL=http://127.0.0.1:1234/v1 for the
+first steps, and BM_GRAMMAR=steps.gbnf to force its output into valid commands.
+
 With [words], only the groups or the ids that hold one of the words run.
 Each line of say-*.txt: tools ~ pattern for the words of the tool ~ sentence.
 "!" before a sentence: it can do harm, so a rule must never do it with no question.
@@ -28,6 +31,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from fnmatch import fnmatch
 from pathlib import Path
@@ -181,13 +185,28 @@ def instructions():
     return raw.replace(r'\n', '\n').replace(r'\"', '"').replace(r'\\', '\\')
 
 
+def ask_local(url, messages):
+    """One answer of a model server on this PC, with the grammar when one is given."""
+    body = {'messages': messages, 'max_tokens': 500, 'temperature': 0.0}
+    grammar = os.environ.get('BM_GRAMMAR')
+    if grammar:
+        body['grammar'] = (HERE / grammar).read_text(encoding='utf-8')
+    ask = urllib.request.Request(url + '/chat/completions', json.dumps(body).encode(), {'Content-Type': 'application/json'})
+    with urllib.request.urlopen(ask, timeout=120) as answer:
+        return json.load(answer)['choices'][0]['message'].get('content') or ''
+
+
 def first_steps(rules, title, controls, task):
     """What the small model writes when it sees this window for the first time."""
     sys.path.insert(0, str(HERE.parent))
     import bridge
     prompt = f'Task: {task}\n\nDone until now:\n(nothing)\n\nWindow: {title}\nControls:\n{controls}'
     began = time.time()
-    said = ''.join(bridge.reply([{'role': 'system', 'content': rules}, {'role': 'user', 'content': prompt}]))
+    messages = [{'role': 'system', 'content': rules}, {'role': 'user', 'content': prompt}]
+    local = os.environ.get('BM_LOCAL')
+    if local and os.environ.get('BM_EXAMPLES'):
+        messages[0]['content'] += (HERE / os.environ['BM_EXAMPLES']).read_text(encoding='utf-8')
+    said = ask_local(local, messages) if local else ''.join(bridge.reply(messages))
     ghost = [x for x in re.findall(r'^\s*\w+ #(\d+)', said, re.M) if x not in re.findall(r'#(\d+)', controls)]
     return said, ghost, round(time.time() - began, 1)
 
