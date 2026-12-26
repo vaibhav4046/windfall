@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::phrases::*;
-use crate::repair::repair;
+use crate::repair::{known_address, repair};
 use crate::session::{record, record_line, Session};
 use crate::stream::{in_context, is_command, opens, Progress};
 use crate::words::{key, message};
@@ -271,7 +271,7 @@ pub fn run(opts: FlowOptions, cfg: BlueMoonConfig) -> i32 {
 
 /// Two or more steps in one sentence: work for the screen agent. The model that
 /// reads the meaning cannot make one command of it, and it costs about 3 s.
-fn is_many_steps(task: &str) -> bool {
+pub(crate) fn is_many_steps(task: &str) -> bool {
     const VERBS: &[&str] = &[
         "add", "choose", "click", "close", "compress", "copy", "cut", "delete", "find", "fix",
         "go", "join", "look", "make", "move", "open", "play", "press", "rename", "replace", "save",
@@ -288,7 +288,7 @@ fn is_many_steps(task: &str) -> bool {
 /// A sentence this long is not one instant command. Polite words do not count,
 /// and a sentence about the sound or a window can still be one command: there
 /// the model decides.
-fn is_long(task: &str) -> bool {
+pub(crate) fn is_long(task: &str) -> bool {
     const INSTANT: &[&str] = &[
         "volume",
         "sound",
@@ -320,7 +320,7 @@ fn is_long(task: &str) -> bool {
 
 /// True when `task` is handled deterministically by local rules without calling
 /// the context-aware intent model.
-fn is_direct_rule(task: &str) -> bool {
+pub(crate) fn is_direct_rule(task: &str) -> bool {
     let k = key(task);
     if close_target(&k).is_some()
         || crate::edit::keys(task).is_some()
@@ -898,6 +898,11 @@ pub fn listen(
             if level < QUIET_MIC_DBFS && !told_quiet {
                 told_quiet = true;
                 session.say("Your microphone is quiet. Move closer, or turn it up in Windows.");
+            }
+            // "Go to gethup.com" must not open the site of a stranger.
+            if let Some(better) = known_address(&text) {
+                println!("        {:?} sounds like {better:?}", text.trim());
+                text = better;
             }
             // What is left of a sentence with more than one command.
             let ours = words_for_us(&text, session.control.load(Ordering::SeqCst))

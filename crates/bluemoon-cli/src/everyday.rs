@@ -610,12 +610,22 @@ fn questions(said: &Said, drives: &[char]) -> Option<Job> {
 
 /// "7", "7 30", "7:30 pm", as hour and minute.
 fn clock(words: &[&str]) -> Option<(u32, u32, usize)> {
+    if let Some(found) = clock_by_parts(words) {
+        return Some(found);
+    }
     let hour: u32 = number(&words[..1])?;
     let mut used = 1;
     let mut minute = 0;
     if let Some(m) = words.get(1).and_then(|w| w.parse::<u32>().ok()) {
         minute = m;
         used = 2;
+    } else if let Some(m) = words.get(1).and_then(|w| number(&[w])) {
+        // "seven thirty five". Below ten is no minute: "at seven one more time".
+        let both = words.get(1..3).and_then(number).unwrap_or(m);
+        if both >= 10 {
+            minute = both;
+            used = if both == m { 2 } else { 3 };
+        }
     }
     let is_pm = |w: &str| ["pm", "p"].contains(&w);
     let is_am = |w: &str| ["am", "a"].contains(&w);
@@ -635,7 +645,64 @@ fn clock(words: &[&str]) -> Option<(u32, u32, usize)> {
     if words.get(used) == Some(&"m") {
         used += 1;
     }
+    (hour, used) = part_of_day(words, hour, used);
     (hour < 24 && minute < 60).then_some((hour, minute, used))
+}
+
+/// "... in the evening" after an hour.
+fn part_of_day(words: &[&str], hour: u32, used: usize) -> (u32, usize) {
+    match words.get(used..used + 3) {
+        Some(["in", "the", "morning"]) => (hour, used + 3),
+        Some(["in", "the", "afternoon" | "evening"]) if hour < 12 => (hour + 12, used + 3),
+        _ => (hour, used),
+    }
+}
+
+/// "Half past six", "a quarter to seven" and "ten to six".
+fn clock_by_parts(words: &[&str]) -> Option<(u32, u32, usize)> {
+    let skip = usize::from(words.first() == Some(&"a"));
+    let part = match *words.get(skip)? {
+        "half" => 30,
+        "quarter" => 15,
+        w => number(&[w]).filter(|n| [5, 10, 20, 25].contains(n))?,
+    };
+    let is_to = match *words.get(skip + 1)? {
+        "past" => false,
+        "to" => true,
+        _ => return None,
+    };
+    let hour = number(words.get(skip + 2..skip + 3)?).filter(|h| (1..=12).contains(h))?;
+    let (hour, used) = part_of_day(words, hour, skip + 3);
+    Some(if is_to {
+        ((hour + 23) % 24, 60 - part, used)
+    } else {
+        (hour, part, used)
+    })
+}
+
+/// "One hour and thirty minutes", "an hour and a half" and "half an hour": the
+/// seconds, and where the words after the time start.
+fn long_time(words: &[&str]) -> Option<(u64, usize)> {
+    let hour = words
+        .iter()
+        .position(|w| w.trim_end_matches('s') == "hour")?;
+    let count = match words[hour.checked_sub(1)?] {
+        "an" | "a" if hour >= 2 && words[hour - 2] == "half" => return Some((1800, hour + 1)),
+        "an" | "a" => 1,
+        _ => number(&words[hour.saturating_sub(2)..hour])?,
+    };
+    let hours = u64::from(count) * 3600;
+    if words.get(hour + 1..hour + 4) == Some(&["and", "a", "half"]) {
+        return Some((hours + 1800, hour + 4));
+    }
+    let from = hour + 1 + usize::from(words.get(hour + 1) == Some(&"and"));
+    let minute = (from + 1..=from + 2).find(|at| {
+        words
+            .get(*at)
+            .is_some_and(|w| w.trim_end_matches('s') == "minute")
+    })?;
+    let minutes = number(&words[from..minute])?;
+    Some((hours + u64::from(minutes) * 60, minute + 1))
 }
 
 fn timers(whole: &str) -> Option<Job> {
@@ -660,6 +727,16 @@ fn timers(whole: &str) -> Option<Job> {
         let rest = rest.strip_prefix(&["to"]).unwrap_or(rest);
         rest.join(" ")
     };
+    if let Some((seconds, end)) = long_time(&words) {
+        let mut said = note(end);
+        if said.is_empty() && whole.starts_with("remind me to ") {
+            let end = words.iter().rposition(|w| *w == "in").unwrap_or(3);
+            said = words[3..end.max(3)].join(" ");
+        }
+        // "Set a timer for half an hour" has the word "timer" at the end or before.
+        let said = if said == "timer" { String::new() } else { said };
+        return Some(Job::Timer(Duration::from_secs(seconds), said));
+    }
     let before = |unit: &str| words.iter().position(|w| w.trim_end_matches('s') == unit);
     for (unit, seconds) in [("second", 1), ("minute", 60), ("hour", 3600)] {
         if let Some(at) = before(unit) {
@@ -683,8 +760,14 @@ fn timers(whole: &str) -> Option<Job> {
         .iter()
         .rposition(|w| ["at", "for"].contains(w))
         .filter(|at| at + 1 < words.len())?;
-    let (hour, minute, used) = clock(&words[at + 1..])?;
+    let (mut hour, mut minute, used) = clock(&words[at + 1..])?;
     let mut said = note(at + 1 + used);
+    // "Wake me at six, no, make it half past five": the last time counts.
+    if let Some((_, better)) = said.rsplit_once("make it ") {
+        let better: Vec<&str> = better.split(' ').collect();
+        (hour, minute, _) = clock(&better)?;
+        said = String::new();
+    }
     if said.is_empty() && whole.starts_with("remind me to ") {
         said = words[3..at.max(3)].join(" ");
     }
@@ -805,6 +888,43 @@ mod tests {
                 "remind me at 5 30 pm to call Mom",
                 Alarm(17, 30, "call mom".into()),
             ),
+        ] {
+            assert_eq!(job(said), Some(want), "{said}");
+        }
+    }
+
+    #[test]
+    fn a_time_in_words_keeps_its_minutes() {
+        use Job::{Alarm, Timer};
+        let timer = |s, note: &str| Timer(Duration::from_secs(s), note.into());
+        for (said, want) in [
+            (
+                "set an alarm for eight fifteen",
+                Alarm(8, 15, String::new()),
+            ),
+            ("wake me at nine forty five", Alarm(9, 45, String::new())),
+            (
+                "set an alarm for half past four in the afternoon",
+                Alarm(16, 30, String::new()),
+            ),
+            ("wake me at a quarter to nine", Alarm(8, 45, String::new())),
+            ("wake me at twenty to six", Alarm(5, 40, String::new())),
+            (
+                "remind me at six to feed the cat",
+                Alarm(6, 0, "feed the cat".into()),
+            ),
+            ("set a timer for two hours and ten minutes", timer(7800, "")),
+            ("set a timer for an hour and a half", timer(5400, "")),
+            (
+                "wake me at nine, no, make it half past eight",
+                Alarm(8, 30, String::new()),
+            ),
+            ("set a half an hour timer", timer(1800, "")),
+            (
+                "remind me in one hour and five minutes to stretch",
+                timer(3900, "stretch"),
+            ),
+            ("remind me in two hours to eat", timer(7200, "eat")),
         ] {
             assert_eq!(job(said), Some(want), "{said}");
         }

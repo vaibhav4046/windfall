@@ -10,6 +10,8 @@ pub mod brain;
 pub mod captions;
 pub mod compose;
 pub mod consent;
+#[cfg(test)]
+mod decision;
 pub mod desktop;
 pub mod doctor;
 pub mod ear;

@@ -271,6 +271,9 @@ pub fn parse_with(said: &str, drives: &[char]) -> Option<Local> {
     if !STARTS.contains(&first) && !["take", "enter", "check"].contains(&first) {
         return None;
     }
+    if matches!(all.as_slice(), ["go", "to" | "in" | "into", "download"]) {
+        return Some(Local::Place("shell:Downloads".into()));
+    }
     if all
         .iter()
         .any(|w| OTHER_WORK.contains(w) || NOT_LOCAL.contains(w))
@@ -290,11 +293,20 @@ pub fn parse_with(said: &str, drives: &[char]) -> Option<Local> {
             }
         }
     }
-    let is_place_only = rest
-        .iter()
-        .all(|w| ["please", "now", "for", "me", "and", "then"].contains(w));
+    // "... I just saved it there" tells why. The order is complete before it.
+    let is_place_only = rest.first() == Some(&"i")
+        || rest
+            .iter()
+            .all(|w| ["please", "now", "for", "me", "and", "then", "na", "thanks"].contains(w));
     if let (Some(place), true) = (&place, is_place_only) {
         return Some(Local::Place(place.clone()));
+    }
+    // "The file that I just saved" has no name. The agent finds out which it is.
+    if all
+        .windows(2)
+        .any(|w| w == ["that", "i"] || w == ["look", "at"])
+    {
+        return None;
     }
     // "Check D drive" is an order here, "check the file in my computer" is work.
     if !STARTS.contains(&first) && place.is_none() {

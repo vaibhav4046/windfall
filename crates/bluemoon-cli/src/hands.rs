@@ -84,6 +84,8 @@ Rules:\n\
 - Do not repeat a command that worked, also when the list does not show the change.\n\
 - Say done without if only when the present state proves every part. If a part is missing, do it.\n\
 - Before done, compare each number and name in the task with the present state. If one is different, correct it.\n\
+- The task comes from speech, so a name can be written wrong. When a place such as a code site has a well-known name with the same sound, use that: \"cooper netties on GitHub\" is Kubernetes.\n\
+- When the user names a site, open that site. Never open an advertisement or a sponsored result.\n\
 - Do not send, buy or delete unless the task says so.\n\
 - A mail that you write also gets a short subject.\n\
 - \\n in a text is a new line.\n\

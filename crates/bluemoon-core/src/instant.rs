@@ -88,12 +88,24 @@ pub fn looks_like_type_instruction(text: &str) -> bool {
         "not full word",
         "not the whole sentence",
         "not the whole thing",
+        // A changed mind: "type nine, hang on, ten". The agent writes the right one.
+        ", hang on",
+        ", hold on",
+        ", scratch that",
+        ", no wait",
+        ", wait, no",
+        ", nah jk",
     ];
     if CORRECTIONS.iter().any(|p| low.contains(p)) {
         return true;
     }
-    // "in the hello", "type hello in the chat box": a place, not text.
+    // "Type my bank password": the person must do that.
     let words: Vec<&str> = low.split_whitespace().collect();
+    let is_secret = |w: &&str| ["password", "passcode", "pin", "cvv"].contains(w);
+    if ["my", "the"].contains(&words[0]) && words.iter().take(4).any(is_secret) {
+        return true;
+    }
+    // "in the hello", "type hello in the chat box": a place, not text.
     let n = words.len();
     // "... in the name box and then submit the form": a second step.
     let at = |i: usize| words.get(i).map_or("", |w| w.trim_matches([',', '.']));
@@ -329,8 +341,14 @@ pub fn match_instant(
         .or_else(|| t.strip_prefix("split "))
     {
         if let Some((a, b)) = rest.split_once(" and ") {
+            // "Split the bill and send it": a verb or a place is no window.
+            const NO_WINDOW: &[&str] = &[
+                "at", "in", "into", "by", "delete", "send", "save", "move", "put", "write", "keep",
+                "cut", "open", "remove", "add",
+            ];
+            let is_name = |s: &str| !s.split(' ').any(|w| NO_WINDOW.contains(&w));
             if let (Some(app_a), Some(app_b)) = (window_app(a), window_app(b)) {
-                if !app_a.is_empty() && !app_b.is_empty() {
+                if !app_a.is_empty() && !app_b.is_empty() && is_name(a) && is_name(b) {
                     return Some(vec![
                         window_line("left", &app_a),
                         window_line("right", &app_b),
@@ -1076,6 +1094,12 @@ mod tests {
             match_instant("split notepad and chrome", &ctx(), &mut st, 0).unwrap(),
             vec!["window left \"notepad\"", "window right \"chrome\""]
         );
+        for work in [
+            "split the bill and send it",
+            "split the page in two and save the first",
+        ] {
+            assert_eq!(match_instant(work, &ctx(), &mut st, 0), None, "{work}");
+        }
         assert_eq!(
             match_instant("snap left", &ctx(), &mut st, 0).unwrap(),
             vec!["window left"]
