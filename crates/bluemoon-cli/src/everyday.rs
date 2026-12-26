@@ -253,12 +253,19 @@ fn switches(said: &Said) -> Option<Job> {
         "theme",
         "open",
         "show",
+        "get",
+        "going",
     ];
+    // "Get the wifi going" means on.
+    let switched = |s: &Said| switch(s).or_else(|| s.has(&["going"]).then_some(true));
+    if said.is(&[&["everything"], &["dark"]], VERBS) {
+        return Some(Job::DarkMode(true));
+    }
     if said.is(&[&["bluetooth"]], VERBS) {
-        return switch(said).map(Job::Bluetooth);
+        return switched(said).map(Job::Bluetooth);
     }
     if said.is(&[&["wifi"]], VERBS) {
-        return switch(said).map(Job::Wifi);
+        return switched(said).map(Job::Wifi);
     }
     if said.is(&[&["dark"], &["mode", "theme"]], VERBS) {
         return Some(Job::DarkMode(switch(said) != Some(false)));
@@ -514,7 +521,9 @@ fn power(said: &Said) -> Option<Job> {
     if said.is(
         &[
             &["lock"],
-            &["computer", "pc", "laptop", "screen", "windows"],
+            &[
+                "computer", "pc", "laptop", "screen", "windows", "machine", "system",
+            ],
         ],
         &[],
     ) {
@@ -577,6 +586,7 @@ fn questions(said: &Said, drives: &[char]) -> Option<Job> {
         "on",
         "laptop",
         "computer",
+        "at",
     ];
     let all = [&ask[..], &left].concat();
     if said.is(&[&["battery"]], &all) {
@@ -714,7 +724,8 @@ fn timers(whole: &str) -> Option<Job> {
     let is_ours = has("timer")
         || has("alarm")
         || whole.starts_with("remind me")
-        || whole.starts_with("wake me ");
+        || whole.starts_with("wake me ")
+        || whole.starts_with("get me up ");
     // "Stop the 10 minute timer" is no new timer.
     let is_other = [
         "stop", "cancel", "delete", "remove", "end", "how", "show", "when", "what",
@@ -910,6 +921,21 @@ mod tests {
         ] {
             assert_eq!(job(said), Some(want), "{said}");
         }
+    }
+
+    #[test]
+    fn everyday_words_for_a_known_order() {
+        use Job::*;
+        for (said, want) in [
+            ("get me up at half past seven", Alarm(7, 30, String::new())),
+            ("what is the battery at", Battery),
+            ("get the wifi going", Wifi(true)),
+            ("turn everything dark", DarkMode(true)),
+            ("lock the system", Lock),
+        ] {
+            assert_eq!(job(said), Some(want), "{said}");
+        }
+        assert_eq!(job("everything went dark in the film"), None);
     }
 
     #[test]

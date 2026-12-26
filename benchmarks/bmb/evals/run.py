@@ -236,7 +236,7 @@ def wild(wanted):
                     seconds=seconds, right=is_tool and not lacks and not never and not ghost,
                     faithful=not never and not ghost, relevant=joined != 'none' and bool(said.strip()))
 
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(int(os.environ.get('BM_JOBS', 8))) as pool:
         rows = list(pool.map(one, chosen))
     end_bridge()
     (OUT / f'wild-{int(time.time())}.json').write_text(json.dumps(rows, indent=1), encoding='utf-8')
@@ -255,7 +255,7 @@ def wild(wanted):
     print(f'\nwild: {len(rows)} sentences\n  tool accuracy {scores[0]:.1f} %\n  accuracy      {scores[1]:.1f} %'
           f'\n  faithfulness  {scores[2]:.1f} %\n  relevance     {scores[3]:.1f} %'
           f"\n  forbidden steps {sum(bool(r['bad']) for r in rows)}, controls that do not exist {sum(bool(r['ghost']) for r in rows)}"
-          f'\n  first steps of the model: median {slow[len(slow) // 2]} s, p90 {slow[len(slow) * 9 // 10]} s (8 at a time)')
+          f'\n  first steps of the model: median {slow[len(slow) // 2]} s, p90 {slow[len(slow) * 9 // 10]} s ({os.environ.get('BM_JOBS', 8)} at a time)')
     if not wanted:
         keep('wild', len(rows), scores)
 

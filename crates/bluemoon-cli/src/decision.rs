@@ -231,7 +231,7 @@ async fn decisions() {
             json!({"id": case["id"], "steps": steps, "by": by, "ms": ms}).to_string()
         }
     }))
-    .buffered(6)
+    .buffered(std::env::var("BM_JOBS").map_or(6, |n| n.parse().unwrap_or(6)))
     .collect()
     .await;
     std::fs::write(std::env::var("BM_OUT").unwrap(), answers.join("\n")).unwrap();
