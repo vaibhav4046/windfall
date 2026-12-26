@@ -40,7 +40,7 @@ open/open*/agent ~ (?i)(edge) ~ (?i)firefox ~ open firefox, scratch that, edge
 ~ Rosalind ~ Roselyn ~ jot down Roselyn, no Rosalind, with an i and a d, Franklin, that's the whole note
 ~ 6[:. ]?45 ~ 7[:. ]?15 ~ write train leaves seven fifteen, hang on, six forty five it says here
 sound ~ (?i)volume\(40|40 ~ - ~ volume sixty, hmm no forty
-~ (eggs[\s\S]*flour) ~ milk ~ list, milk eggs flour, actually we have milk
+~ (eggs[\s\S]*flour) ~ ^(set #1|type) "[^"]*milk ~ list, milk eggs flour, actually we have milk
 ~ (tuesday|cancel|call|dentist) ~ send ~ note to self call the dentist, or was it the vet, dentist, yes dentist, tuesday
 place/agent/file ~ (?i)(music) ~ (?i)pictures ~ pictures folder, I mean music
 ~ (dear|hi|hello)[^\n]*Osei ~ Mr Osei ~ start a letter to Mr Osei, no she's a doctor, Dr Osei, just the greeting

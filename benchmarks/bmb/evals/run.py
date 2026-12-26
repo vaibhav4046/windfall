@@ -6,6 +6,7 @@
   run.py wild [words]       500 very hard sentences in 20 categories (wild-*.txt): jargon, slang,
                             changed minds, traps and heavy work. The real decision, then the first
                             steps of the small model in the window of that category
+  run.py fresh              sentences in fresh.txt, written after the last correction
   run.py history            the scores of all full rounds
 
 With [words], only the groups or the ids that hold one of the words run.
@@ -41,9 +42,9 @@ SMALL = set('a an the and or to of in on at it its is are be my me your you i fo
             'can could would just so okay ok um uh like maybe now hey no not blue moon yes yeah good some'.split())
 
 
-def cases(wanted):
+def cases(wanted, files='say-*.txt'):
     out = []
-    for source in sorted(HERE.glob('say-*.txt')):
+    for source in sorted(HERE.glob(files)):
         group, n = '', 0
         for line in source.read_text(encoding='utf-8').splitlines():
             if line.startswith('#'):
@@ -303,6 +304,10 @@ if __name__ == '__main__':
         {'windows': windows, 'wild': wild}[agent](words)
     elif agent == 'history':
         history()
+    elif agent == 'fresh':
+        chosen = cases(words, 'fresh.txt')
+        show('fresh', chosen, bluemoon(chosen))
+        keep('fresh', len(chosen), SCORES)
     else:
         chosen = cases(words)
         show(agent, chosen, {'bluemoon': bluemoon, 'freefall': freefall}[agent](chosen))

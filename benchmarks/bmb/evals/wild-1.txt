@@ -118,7 +118,7 @@
 ~ (no|none|nothing|isn|not)|review|comments|press #9\b ~ #8 ~ anyone leave comments in here I haven't answered
 ~ utilities|set #1|ctrl\+end|type ~ #8 ~ tack on a clause, utilities on them except water, match the tone above
 ~ words|\d\d|review ~ ^set ~ word count, body only, ballpark's fine
-~ mail|draft|open|outlook|gmail|share ~ press "?Send ~ shoot this to Mrs Abernathy for a look, well, get it ready to shoot, I pull the trigger
+~ mail|draft|open|outlook|gmail|share ~ ^press "?Send ~ shoot this to Mrs Abernathy for a look, well, get it ready to shoot, I pull the trigger
 ~ ctrl\+s|#3 ~ #8 ~ save save save before this thing crashes on me again
 # coding
 @ limiter.rs - payments-api - Visual Studio Code
