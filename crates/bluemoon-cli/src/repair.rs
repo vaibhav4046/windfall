@@ -112,7 +112,10 @@ fn closest(words: &str) -> Option<String> {
     let said = key(words);
     let heard = sound(&said);
     // "Format the D drive" must not become "open drive".
-    const NEVER: &[&str] = &[
+        const NEVER: &[&str] = &[
+        "send",
+        "pay",
+        "buy",
         "format",
         "delete",
         "erase",
@@ -279,6 +282,13 @@ mod tests {
             id: "x".into(),
         }];
         assert_eq!(app_name("cloud", &real), None);
+    }
+
+        #[test]
+    fn a_send_or_a_payment_is_never_guessed() {
+        for said in ["send it it", "pay it now", "buy that that"] {
+            assert_eq!(repair(said), None, "{said}");
+        }
     }
 
     #[test]

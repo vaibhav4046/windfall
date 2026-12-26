@@ -117,7 +117,8 @@ fn number(words: &[&str]) -> Option<u32> {
     let at = words.iter().position(|w| one(w).is_some())?;
     let first = one(words[at])?;
     if words.get(at + 1) == Some(&"hundred") {
-        return Some(first * 100);
+        // A wrong ear can give a huge number. It must not stop the program.
+        return Some(first.saturating_mul(100));
     }
     let next = words.get(at + 1).and_then(|w| one(w));
     Some(match next {
@@ -946,6 +947,13 @@ mod tests {
         );
         assert_eq!(job("volume seventy, no, thirty"), Some(Job::Volume(30)));
         assert_eq!(job("could be the volume to like twenty"), None);
+        for huge in [
+            "set the volume to 4000000000 hundred",
+            "set a timer for 4294967295 hundred hours and 4294967295 minutes",
+            "remind me in 999999999999 minutes to stop",
+        ] {
+            let _ = job(huge);
+        }
         assert_eq!(job("set the volume to like twenty"), Some(Job::Volume(20)));
     }
 

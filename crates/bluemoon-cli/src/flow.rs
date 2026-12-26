@@ -646,6 +646,8 @@ pub fn listen(
     // A held key would turn live text and backspace into shortcuts.
     let live_typing = !opts.hold && !opts.dry_run;
     // A fast model reads the sentences that no rule knows.
+    // Until the local model has loaded, the rival answers.
+    let _local_model = crate::local_model::start(cfg);
     let mut models = crate::intent::providers(cfg);
     let mut planner = desktop.current_planner();
     let settings = cfg.clone();

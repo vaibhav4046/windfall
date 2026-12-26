@@ -118,6 +118,14 @@ pub struct ModelConfig {
     /// The VLM that plans: `provider:model`.
     #[serde(default = "default_planner")]
     pub planner: String,
+    /// The model that only says what a sentence means, such as a small model
+    /// on this PC. Empty: the planner does it.
+    #[serde(default)]
+    pub intent: String,
+    /// A model file that Blue Moon serves on this PC for `intent`, with
+    /// `llama-server`. Empty: it starts no server.
+    #[serde(default)]
+    pub intent_file: String,
     /// The fast model for bounded yes/no/risk questions.
     #[serde(default = "default_decider")]
     pub decider: String,
@@ -206,6 +214,8 @@ impl Default for ModelConfig {
     fn default() -> Self {
         Self {
             planner: default_planner(),
+            intent: String::new(),
+            intent_file: String::new(),
             decider: default_decider(),
             stt: String::new(),
             live: String::new(),
@@ -612,6 +622,8 @@ pub fn merge_untrusted_cwd(mut trusted: BlueMoonConfig, cwd: BlueMoonConfig) -> 
     let def = BlueMoonConfig::default();
     if cwd.model.planner != def.model.planner
         || cwd.model.decider != def.model.decider
+        || !cwd.model.intent.is_empty()
+        || !cwd.model.intent_file.is_empty()
         || !cwd.model.stt.is_empty()
         || !cwd.model.live.is_empty()
         || !cwd.model.grounder.is_empty()

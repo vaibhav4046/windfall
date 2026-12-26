@@ -131,16 +131,16 @@ pub enum Meaning {
     Nothing,
 }
 
-/// The models for this job: the planner, then the first fallback as a rival.
+/// The models for this job: the one for meaning if there is one, else the
+/// planner. Then a rival: the planner, or the first fallback.
 pub fn providers(cfg: &BlueMoonConfig) -> Vec<Arc<dyn ModelProvider>> {
     let planner = cfg.model.planner.trim();
-    let rival = cfg
-        .model
-        .fallback_models
-        .iter()
-        .map(|m| m.trim())
-        .find(|m| !m.is_empty() && *m != planner);
-    std::iter::once(planner)
+    let intent = cfg.model.intent.trim();
+    let first = if intent.is_empty() { planner } else { intent };
+    let rival = std::iter::once(planner)
+        .chain(cfg.model.fallback_models.iter().map(|m| m.trim()))
+        .find(|m| !m.is_empty() && *m != first);
+    std::iter::once(first)
         .chain(rival)
         .filter_map(|spec| {
             bluemoon_llm::resolve(spec, cfg)

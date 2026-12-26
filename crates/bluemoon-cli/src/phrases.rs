@@ -454,12 +454,50 @@ pub fn is_stop_order(text: &str) -> bool {
 }
 
 /// Decide what one transcript means. `awake` is false after "stop listening".
+/// The order without "now" before it and "please", "thanks" after it. Words
+/// that are to be written keep everything.
+fn without_courtesy(text: &str) -> String {
+    let said = key(text);
+    let takes_text = said
+        .split(' ')
+        .any(|w| ["type", "write", "say", "says", "saying", "remind", "bullet"].contains(&w));
+    if takes_text {
+        return text.to_string();
+    }
+    let mut words: Vec<&str> = text.split_whitespace().collect();
+    let is = |word: Option<&&str>, any: &[&str]| word.is_some_and(|w| any.contains(&key(w).as_str()));
+    while words.len() > 1 && is(words.first(), &["now", "okay", "ok"]) {
+        words.remove(0);
+    }
+    loop {
+        if words.len() > 1 && is(words.last(), &["please", "thanks", "now"]) {
+            words.pop();
+        } else if words.len() > 2
+            && is(words.last(), &["you"])
+            && is(words.get(words.len() - 2), &["thank"])
+        {
+            words.truncate(words.len() - 2);
+        } else {
+            return words.join(" ");
+        }
+    }
+}
+
 pub fn route(text: &str, awake: bool) -> Action {
     route_in(text, awake, false)
 }
 
 /// The same, with command mode when `control` is true.
 pub fn route_in(text: &str, awake: bool, control: bool) -> Action {
+    // "Now new line" and "open my calendar, thanks" are the same orders. Text
+    // that is dictated keeps each word.
+    let tidied;
+    let text = if control || after_wake(text).is_some() {
+        tidied = without_courtesy(text);
+        tidied.as_str()
+    } else {
+        text
+    };
     let command = after_wake(text);
     let k = command.as_deref().map(key).unwrap_or_else(|| key(text));
     if !awake {
@@ -823,7 +861,19 @@ mod tests {
     fn editing_phrases_must_be_the_whole_utterance() {
         assert_eq!(route("New line.", true), Action::Press("shift+enter"));
         assert_eq!(route("Press enter", true), Action::Press("enter"));
-        assert_eq!(route("Scratch that.", true), Action::Undo);
+                assert_eq!(route("Scratch that.", true), Action::Undo);
+        assert_eq!(
+            route_in("Now new line, thank you.", true, true),
+            Action::Press("shift+enter")
+        );
+        assert_eq!(
+            route("Blue Moon, open my files thanks", true),
+            Action::Command("open my files".into())
+        );
+        assert_eq!(
+            route("Blue Moon, type see you now", true),
+            Action::Command("type see you now".into())
+        );
         assert_eq!(
             route("Delete the last thing you typed.", true),
             Action::Undo

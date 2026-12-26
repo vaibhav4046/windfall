@@ -25,6 +25,7 @@ pub mod guard;
 pub mod hands;
 pub mod intent;
 pub mod local;
+pub mod local_model;
 pub mod math;
 pub mod memory;
 pub mod phrases;
