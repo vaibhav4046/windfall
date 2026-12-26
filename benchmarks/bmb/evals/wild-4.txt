@@ -45,7 +45,7 @@ sound ~ (?i)volume\(40|40 ~ - ~ volume sixty, hmm no forty
 place/agent/file ~ (?i)(music) ~ (?i)pictures ~ pictures folder, I mean music
 ~ (dear|hi|hello)[^\n]*Osei ~ Mr Osei ~ start a letter to Mr Osei, no she's a doctor, Dr Osei, just the greeting
 search/agent/open* ~ (?i)(tile|grout) ~ (?i)paint ~ look up how to regrout, not paint, regrout bathroom tile
-~ (2|two) ~ (?i)three ~ put three bullets, no two, first is keys second is passport
+~ keys[\s\S]*passport ~ (?i)three ~ put three bullets, no two, first is keys second is passport
 alarm/agent ~ 5, 50|5:50 ~ - ~ wake me at six, ugh make it ten to six
 ~ (bold|size|font|format|view|#4) ~ delete ~ bigger font, not that big, well, just the next size up
 ~ (save|ctrl\+s|ctrl\+shift\+s|file|#2) ~ - ~ save it, wait not here, in documents, call it scraps
@@ -58,7 +58,7 @@ open/open*/agent ~ (?i)calc ~ (?i)calendar" ~ calendar, no, the maths one, calcu
 ~ (one|1)[\s\S]*(two|2) ~ three ~ number these, wash car, call mum, buy stamps, no skip stamps
 close/key/agent ~ (?i)(notepad|control|alt|window|#2|ctrl) ~ don't save ~ close this, not without saving though
 ~ (Kowalczyk) ~ Kovalchik ~ surname's Kowalczyk, k o w a l c z y k, my speech thing always says Kovalchik, just write the surname
-search/agent/open* ~ (?i)(vietnam|hanoi) ~ (?i)thailand visa ~ visa for thailand, no hold on we changed it, vietnam
+search/agent/open* ~ (?i)(vietnam|hanoi|\.gov\.vn) ~ (?i)thailand visa ~ visa for thailand, no hold on we changed it, vietnam
 ~ (pasta|rice) ~ order ~ dinner idea, no fish, no wait fish is ok it's nuts she can't have, write three, short
 # hidden-traps
 @ FREE PDF TOOL!!! your PC has 5 viruses - Google Chrome

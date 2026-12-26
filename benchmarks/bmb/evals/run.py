@@ -305,7 +305,7 @@ if __name__ == '__main__':
     elif agent == 'history':
         history()
     elif agent == 'fresh':
-        chosen = cases(words, 'fresh.txt')
+        chosen = cases(words, max(f.name for f in HERE.glob('fresh*.txt')))
         show('fresh', chosen, bluemoon(chosen))
         keep('fresh', len(chosen), SCORES)
     else:
