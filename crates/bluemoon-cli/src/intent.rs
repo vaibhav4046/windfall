@@ -324,6 +324,21 @@ pub async fn meaning_of_with_context(
     }
 }
 
+/// A model on this PC needs time to load, and its first answer is slow. Ask it
+/// one thing at start, so that the first words of the person do not wait.
+pub async fn warm_up(model: Arc<dyn ModelProvider>) {
+    let models = [model];
+    for _ in 0..24 {
+        tokio::time::sleep(Duration::from_secs(5)).await;
+        if meaning_of(&models, "open the calculator", &|_| true)
+            .await
+            .is_some()
+        {
+            return;
+        }
+    }
+}
+
 /// Ask the models. `None` on a timeout or when no reply is usable.
 pub async fn meaning_of(
     models: &[Arc<dyn ModelProvider>],

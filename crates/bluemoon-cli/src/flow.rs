@@ -659,6 +659,9 @@ pub fn listen(
             Ok(r) => r,
             Err(e) => return eprintln!("runtime: {e}"),
         };
+        if let (false, Some(first)) = (settings.model.intent.is_empty(), models.first()) {
+            runtime.spawn(crate::intent::warm_up(first.clone()));
+        }
         let stt = worker_stt;
         let sign = worker_sign;
         let mut session = Session::new(worker_control, worker_overlay.clone());

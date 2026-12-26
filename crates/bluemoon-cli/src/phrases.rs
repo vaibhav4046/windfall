@@ -465,7 +465,8 @@ fn without_courtesy(text: &str) -> String {
         return text.to_string();
     }
     let mut words: Vec<&str> = text.split_whitespace().collect();
-    let is = |word: Option<&&str>, any: &[&str]| word.is_some_and(|w| any.contains(&key(w).as_str()));
+    let is =
+        |word: Option<&&str>, any: &[&str]| word.is_some_and(|w| any.contains(&key(w).as_str()));
     while words.len() > 1 && is(words.first(), &["now", "okay", "ok"]) {
         words.remove(0);
     }
@@ -861,7 +862,7 @@ mod tests {
     fn editing_phrases_must_be_the_whole_utterance() {
         assert_eq!(route("New line.", true), Action::Press("shift+enter"));
         assert_eq!(route("Press enter", true), Action::Press("enter"));
-                assert_eq!(route("Scratch that.", true), Action::Undo);
+        assert_eq!(route("Scratch that.", true), Action::Undo);
         assert_eq!(
             route_in("Now new line, thank you.", true, true),
             Action::Press("shift+enter")
